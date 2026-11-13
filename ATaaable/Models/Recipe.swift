@@ -15,13 +15,16 @@ final class Recipe {
     var name: String
     var ingredients: [String]
     var imageData: Data?
+    var dateAdded: Date = Date()
+    
 
     init(id: UUID = UUID(),
          name: String,
-         ingredients: [String], imageData: Data? = nil){
+         ingredients: [String], imageData: Data? = nil, dateAdded: Date = Date()){
         self.id = id
         self.name = name
         self.ingredients = ingredients
         self.imageData = imageData
+        self.dateAdded = dateAdded
     }
 }

@@ -19,11 +19,16 @@ struct AddView: View {
     @State private var imageData: Data?
     @State private var selectedPhoto: PhotosPickerItem? = nil
 
+    @FocusState private var isIngredientFieldFocused: Bool
+    
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var context
     
     @Query(sort: \Recipe.name) private var recipes: [Recipe]
     
+    private var dateAdded: Date {
+        recipe?.dateAdded ?? Date()
+    }
 
     
     init(recipe: Recipe? = nil ) {
@@ -32,6 +37,7 @@ struct AddView: View {
         _ingredients = State(initialValue: recipe?.ingredients ?? [])
         _id = State(initialValue: recipe?.id)
         _imageData = State(initialValue: recipe?.imageData)
+        
     }
     
     var body: some View {
@@ -52,6 +58,7 @@ struct AddView: View {
                                         ingredients.remove(at: index)
                                     }
                                 }
+                                
                         }
                         .onDelete {indexSet in
                             ingredients.remove(atOffsets: indexSet)
@@ -62,12 +69,17 @@ struct AddView: View {
                     HStack {
                         
                         TextField("Ingrédient", text: $ingredient)
+                            .focused($isIngredientFieldFocused)
                             .onSubmit {
                                 if !ingredient.isEmpty {
                                     ingredients.append(ingredient)
                                     ingredient = ""
+                                    
+                                    isIngredientFieldFocused = true
                                 }
                             }
+
+                        
                         Spacer()
                         Button("Ajouter") {
                             if !ingredient.isEmpty {
@@ -113,7 +125,7 @@ struct AddView: View {
                 ToolbarItem(placement: .confirmationAction) {
                     Button {
                         
-                        let newRecipe: Recipe = Recipe(id: id ?? UUID(), name: recipeName, ingredients: ingredients, imageData: imageData)
+                        let newRecipe: Recipe = Recipe(id: id ?? UUID(), name: recipeName, ingredients: ingredients, imageData: imageData, dateAdded: dateAdded)
                         
                         if let recipeToEdit = recipe {
                             context.delete(recipeToEdit)

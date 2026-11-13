@@ -31,13 +31,18 @@ struct RecipeList: View {
                                 Text(recipe.name.capitalized)
                                     .font(.headline)
                                 HStack(alignment: .firstTextBaseline, spacing: 6) {
-                                    Text("Ingrédients :")
-                                    let preview = recipe.ingredients.prefix(3).joined(separator: ", ")
-                                    let suffix = recipe.ingredients.count > 3 ? "..." : ""
-                                    Text(preview + suffix)
+                                    Text("Ingrédients:")
+                                        .font(.subheadline)
+                                        .fontWeight(.bold)
+                                        .foregroundStyle(.secondary)
+                                    Text(recipe.ingredients.joined(separator: ", "))
                                         .font(.subheadline)
                                         .foregroundStyle(.secondary)
+                                        .lineLimit(1)
+                                        .truncationMode(.tail)
                                 }
+                                Text(recipe.dateAdded.formatted(date: .numeric, time: .omitted))
+                                    .font(.footnote)
                             }
                             
                             Spacer()

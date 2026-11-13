@@ -8,11 +8,26 @@
 import SwiftUI
 
 struct StatCard: View {
+    let value: String
+    let label: String
+    
     var body: some View {
-        Text(/*@START_MENU_TOKEN@*/"Hello, World!"/*@END_MENU_TOKEN@*/)
+        VStack(spacing: 4) {
+            Text(value)
+                .font(.largeTitle)
+                .fontWeight(.bold)
+            
+            Text(label)
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, 20)
+        .background(Color(.secondarySystemBackground))
+        .clipShape(RoundedRectangle(cornerRadius: 18))
     }
 }
 
 #Preview {
-    StatCard()
+    
 }

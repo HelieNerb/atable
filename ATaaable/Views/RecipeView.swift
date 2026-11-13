@@ -9,17 +9,13 @@ import SwiftUI
 
 struct RecipeView: View {
     @State private var editRecipe = false
+    @State private var ingredientEmojis: [String : String] = [:]
     
     let recipe: Recipe
     
     
     
-    var uiImage: UIImage {
-        if let data = recipe.imageData, let image = UIImage(data: data) {
-            return image
-        }
-        return UIImage(named: "dishPlaceholder")!
-    }
+    
     
     var body: some View {
         
@@ -27,24 +23,35 @@ struct RecipeView: View {
             ScrollView {
                 VStack(spacing: 0) {
                     ZStack(alignment: .bottom) {
-                        Image(uiImage: uiImage)
-                            .resizable()
-                            .scaledToFill()
-                            .frame(height: 300)
-                            .clipped()
-                        
-                        
-                        ZStack {
+                        if let data = recipe.imageData, let image = UIImage(data: data){
+                            Image(uiImage: image)
+                                .resizable()
+                                .scaledToFill()
+                                .frame(height: 300)
+                                .clipped()
+                        } else {
                             
                             Rectangle()
-                                .fill(.clear)
-                                .frame(maxWidth: .infinity)
-                                .frame(maxHeight: 80)
-                                .glassEffect(.regular, in: Rectangle())
+                                .fill(Color(.secondarySystemBackground))
+                                .frame(height: 300)
+                            Image(systemName: "fork.knife")
+                                .font(.system(size: 60))
+                                .foregroundStyle(.secondary)
+                                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                        }
+                        ZStack(alignment: .bottom) {
+                            
+                            LinearGradient(
+                                colors: [.clear, .black.opacity(0.7)],
+                                startPoint: .center,
+                                endPoint: .bottom
+                            )
                             
                             
                             Text(recipe.name.capitalized)
                                 .font(.largeTitle.bold())
+                                .padding()
+                                .foregroundStyle(Color(.white))
                             
                             
                         }
@@ -59,7 +66,7 @@ struct RecipeView: View {
                             .fontWeight(.bold)
                             .padding(.top)
                         
-                        let columns = [GridItem(.adaptive(minimum: 100, maximum: 200))]
+                        let columns = [GridItem(.flexible()), GridItem(.flexible())]
                         
                         ScrollView{
                             LazyVGrid(columns: columns) {
@@ -68,7 +75,8 @@ struct RecipeView: View {
                                         RoundedRectangle(cornerRadius: 20)
                                             .fill(Color(.secondarySystemBackground))
                                         
-                                        Text(ingredient.capitalized)
+                                        
+                                        Text((ingredientEmojis[ingredient] ?? "⏳") + ingredient.capitalized)
                                             .font(.headline)
                                             .padding()
                                         
@@ -77,10 +85,26 @@ struct RecipeView: View {
                                     
                                 }
                             }
-                            .padding()
-                            
+                            .padding(.horizontal)
+                            .task {
+                                await withTaskGroup(of: (String, String).self) { group in
+                                    for ingredient in recipe.ingredients {
+                                        group.addTask {
+                                            let emoji = await IngredientEmojiService().emoji(for: ingredient)
+                                            return (ingredient, emoji)
+                                        }
+                                    }
+                                    for await (ingredient, emoji) in group {
+                                        ingredientEmojis[ingredient] = emoji
+                                    }
+                                }
+                            }
                             
                         }
+                        .padding()
+                        
+                        Text("Recette ajoutée le " + recipe.dateAdded.formatted(date: .long, time: .omitted))
+                            .font(.footnote)
                         
                     }
                     
@@ -106,9 +130,7 @@ struct RecipeView: View {
 }
 
 #Preview {
-    
-    let previewImageData = UIImage(named: "Placeholder")?.jpegData(compressionQuality: 0.8)
-    let previewRecipe = Recipe(name: "Voltichou", ingredients: ["chien chaud", "amour", "or", "pleurs"], imageData: previewImageData)
+    let previewRecipe = Recipe(name: "Salade de tomate", ingredients: ["Salade", "Tomate", "Burrata", "Pain"])
     
     RecipeView(recipe: previewRecipe)
 }
